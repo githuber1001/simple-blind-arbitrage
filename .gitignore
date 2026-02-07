@@ -1,3 +1,4 @@
+.env
 dist
 node_modules
 *.log
@@ -6,3 +7,5 @@ node_modules
 .idea
 out/
 cache/
+**/withdrawProfits.js
+withdrawProfits.js

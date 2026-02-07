@@ -1,4 +1,4 @@
-pragma solidity ^0.8.19;
+pragma solidity ^0.8.0;
 
 import "openzeppelin/access/Ownable.sol";
 
@@ -60,7 +60,7 @@ abstract contract BlindBackrunLogic is Ownable {
             console.log("amountIn          : %s", amountIn);
 
         WETH.transfer(firstPairAddress, amountIn);
-        
+
         uint256 firstPairAmountOut;
         uint256 finalAmountOut;
         if (firstPairData.isWETHZero == true){
@@ -70,12 +70,12 @@ abstract contract BlindBackrunLogic is Ownable {
             console.log("firstPairAmountOut: %s", firstPairAmountOut);
             console.log("finalAmountOut    : %s", finalAmountOut);
             console.log("arb profit        : %s", finalAmountOut - amountIn);
-            
+
             console.log("\n--------- TRADING ---------");
 
             firstPair.swap(0, firstPairAmountOut, secondPairAddress, "");
             console.log("firstPair swap done");
-            
+
             secondPair.swap(finalAmountOut, 0, address(this), "");
             console.log("secondPair swap done");
         } else {
@@ -86,16 +86,16 @@ abstract contract BlindBackrunLogic is Ownable {
             console.log("firstPairAmountOut: %s", firstPairAmountOut);
             console.log("finalAmountOut    : %s", finalAmountOut);
             console.log("arb profit        : %s", finalAmountOut - amountIn);
-            
+
             console.log("\n--------- TRADING ---------");
 
             firstPair.swap(firstPairAmountOut, 0, secondPairAddress, "");
             console.log("firstPair swap done");
-            
+
             secondPair.swap(0, finalAmountOut, address(this), "");
             console.log("secondPair swap done");
         }
-        
+
         uint256 balanceAfter = WETH.balanceOf(address(this));
         require(balanceAfter > balanceBefore, "Arbitrage failed");
         console.log("\n--------- SUCCESS ---------");
@@ -114,14 +114,14 @@ abstract contract BlindBackrunLogic is Ownable {
     /// @param secondPairData Struct containing data about the second Uniswap V2 pair.
     /// @return amountIn, the optimal amount to trade to arbitrage two v2 pairs.
     function getAmountIn(
-        IPairReserves.PairReserves memory firstPairData, 
+        IPairReserves.PairReserves memory firstPairData,
         IPairReserves.PairReserves memory secondPairData
     ) public view returns (uint256) {
         uint256 numerator = getNumerator(firstPairData, secondPairData);
         console.log("numerator: %s", numerator);
         uint256 denominator = getDenominator(firstPairData, secondPairData);
         console.log("denominator: %s", denominator);
-        uint256 amountIn = 
+        uint256 amountIn =
             numerator
             * 1000
             / denominator;
@@ -130,7 +130,7 @@ abstract contract BlindBackrunLogic is Ownable {
     }
 
     function getNumerator(
-        IPairReserves.PairReserves memory firstPairData, 
+        IPairReserves.PairReserves memory firstPairData,
         IPairReserves.PairReserves memory secondPairData
     ) public view returns (uint256) {
         if (firstPairData.isWETHZero == true) {
@@ -142,11 +142,11 @@ abstract contract BlindBackrunLogic is Ownable {
                     / firstPairData.reserve0;
             console.log("presqrt: %s", presqrt);
             console.log("sqrt(presqrt): %s", sqrt(presqrt));
-            uint256 numerator = 
+            uint256 numerator =
             (
                 sqrt(presqrt)
                 - 1e3
-            )            
+            )
             * secondPairData.reserve1
             * firstPairData.reserve0;
 
@@ -160,11 +160,11 @@ abstract contract BlindBackrunLogic is Ownable {
                 / firstPairData.reserve1;
 
 
-            uint256 numerator = 
+            uint256 numerator =
             (
                 sqrt(presqrt)
                 - 1e3
-            )            
+            )
             * secondPairData.reserve0
             * firstPairData.reserve1;
 
@@ -173,11 +173,11 @@ abstract contract BlindBackrunLogic is Ownable {
     }
 
     function getDenominator(
-            IPairReserves.PairReserves memory firstPairData, 
+            IPairReserves.PairReserves memory firstPairData,
             IPairReserves.PairReserves memory secondPairData
         ) public pure returns (uint256){
         if (firstPairData.isWETHZero == true) {
-            uint256 denominator = 
+            uint256 denominator =
                 (
                     uniswappyFee
                     * secondPairData.reserve1
@@ -190,7 +190,7 @@ abstract contract BlindBackrunLogic is Ownable {
                 );
             return denominator;
         } else {
-            uint256 denominator = 
+            uint256 denominator =
                 (
                     uniswappyFee
                     * secondPairData.reserve0
@@ -259,7 +259,7 @@ abstract contract BlindBackrunLogic is Ownable {
 
     /// @notice Executes a call to another contract with the provided data and value. The owner of this contract can help rescue assets accidentally left on contract, but in normal operation, this contract does not hold assets and is not centrally controlled.
     /// @dev Only the contract owner can call this function.
-    /// @dev Reverted calls will result in a revert. 
+    /// @dev Reverted calls will result in a revert.
     /// @param _to The address of the contract to call.
     /// @param _value The amount of Ether to send with the call.
     /// @param _data The calldata to send with the call.

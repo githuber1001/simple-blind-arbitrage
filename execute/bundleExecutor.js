@@ -1,4 +1,4 @@
-const blindBackrunJSON = require('./utils/BlindBackrun.json')
+const blindBackrunJSON = require('./utils/BlindBackrunFlashLoan.json')
 const ethers = require('ethers')
 const Web3EthAbi = require('web3-eth-abi')
 const config = require('./utils/config.json')
@@ -13,7 +13,7 @@ class BundleExecutor {
         }
         this.nextID = 1
         this.percentageToKeep = _percentageToKeep
-        
+
         console.log('Successfully created BundleExecutor')
     }
 
@@ -40,7 +40,7 @@ class BundleExecutor {
             this.sendBundle(_bundleTwoWithParams)
         ])
     }
-    
+
     // At the moment this function isn't used at all because the MEV-Share Node doesn't support simulation against searcher bundles yet.
     async simBundle(_bundle) {
         const request = JSON.stringify(this.prepareRelayRequest([_bundle], 'mev_simBundle'))
@@ -65,7 +65,7 @@ class BundleExecutor {
      * @param {string} _method - The method for the relay request.
      * @returns {Object} The prepared relay request.
      */
-    prepareRelayRequest(_params, _method) {  
+    prepareRelayRequest(_params, _method) {
         return {
             method: _method,
             params: _params,
@@ -87,7 +87,7 @@ class BundleExecutor {
         let resp = await ethers.utils.fetchJson(this.connectionInfo, _request)
         return resp
       }
-    
+
       /**
      * Builds bundles for the given pair addresses and transaction hash.
      * @dev This function outputs two bundles, one for each potential trade direction. Only one will succeed depending on the direction of the user's trade.
@@ -102,28 +102,31 @@ class BundleExecutor {
         console.log("Building bundles")
 
         let bundleTransactionOptions = {
-            gasPrice: (await this.signer.provider.getGasPrice()), // This is *extremely* naive. 
+            gasPrice: (await this.signer.provider.getGasPrice()), // This is *extremely* naive.
             gasLimit: ethers.BigNumber.from(400000),
             nonce: await this.signer.getTransactionCount(),
-        } 
+        }
 
         const types = [
             'address',
             'address',
             'uint256'
         ]
-        
+
         const valuesFirstTrade = [
             _firstPair,
             _secondPair,
-            this.percentageToKeep  
+            this.percentageToKeep
         ]
 
         let paramsFirstTrade = Web3EthAbi.encodeParameters(types, valuesFirstTrade)
 
         let bundleOneTransaction = await this.contract.populateTransaction.makeFlashLoan(
-            config.mainnetWETHAddress,
-            ethers.BigNumber.from(10**21).toString(),
+            [config.mainnetWETHAddress], //config.sepoliaWETHAddress, //config.maticWETHAddress,
+            //ethers.BigNumber.from(10**21).toString(),
+            [ethers.utils.parseEther("1000")], // 1000 ETH in wei
+            //ethers.utils.parseEther("1000").toString(),
+            //ethers.BigNumber.from("1000000000000000000000"), // As string
             paramsFirstTrade,
             bundleTransactionOptions
         )
@@ -136,28 +139,29 @@ class BundleExecutor {
         const valuesSecondTrade = [
             _secondPair,
             _firstPair,
-            this.percentageToKeep  
+            this.percentageToKeep
         ]
 
         let paramsSecondTrade = Web3EthAbi.encodeParameters(types, valuesSecondTrade)
 
         let bundleTwoTransaction = await this.contract.populateTransaction.makeFlashLoan(
-            config.mainnetWETHAddress,
-            ethers.BigNumber.from(10**21).toString(),
+            [config.mainnetWETHAddress], //config.sepoliaWETHAddress, //config.maticWETHAddress, 
+            //ethers.BigNumber.from(10**21).toString(),
+            [ethers.utils.parseEther("1000")], // 1000 ETH in wei
             paramsSecondTrade,
             bundleTransactionOptions
-        )       
+        )
 
         let bundleTwo = [
             {hash: _txHash},
             {tx: await this.signer.signTransaction(bundleTwoTransaction), canRevert: false},
         ]
-        
+
         const bundleOneWithParams = this.bundleWithParams(blockNumber + 1, 10, bundleOne)
         const bundleTwoWithParams = this.bundleWithParams(blockNumber + 1, 10, bundleTwo)
         return [bundleOneWithParams, bundleTwoWithParams]
     }
-    
+
     /**
      * Adds parameters to a bundle for the given block number and blocks to try.
      * @notice The version number might need to change in the future. This is the only one that works at the moment.
@@ -170,7 +174,7 @@ class BundleExecutor {
         console.log("Submitting bundles for block:", _blockNumber, "through block:", _blockNumber + _blocksToTry)
         console.log("hexvalue    :", ethers.utils.hexValue(_blockNumber))
         console.log("Other method:", "0x" + _blockNumber.toString(16))
-        
+
         return {
             version:"beta-1", //@NOTICE: This is the only version that works at the moment.
             inclusion: {

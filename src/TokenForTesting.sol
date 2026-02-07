@@ -1,4 +1,4 @@
-pragma solidity ^0.8.15;
+pragma solidity ^0.8.0;
 import "openzeppelin/token/ERC20/ERC20.sol";
 
 contract TokenForTesting is ERC20 {

@@ -7,7 +7,7 @@ import "../src/BlindBackrunFlashLoan.sol";
 import "openzeppelin/token/ERC20/IERC20.sol";
 import "openzeppelin/token/ERC20/ERC20.sol";
 
-error Unauthorized();
+//error Unauthorized();
 
 interface IUniswapFactory {
     function getPair(address tokenA, address tokenB) external view returns (address pair);
@@ -15,9 +15,9 @@ interface IUniswapFactory {
 
 interface IUniswapV2Router {
     function swapExactETHForTokens(
-        uint amountOutMin, 
+        uint amountOutMin,
         address[] calldata path,
-        address to, 
+        address to,
         uint deadline
     ) external payable returns (uint[] memory amounts);
     function addLiquidityETH(
@@ -39,7 +39,7 @@ contract BlindBackrunTest is Test {
     }
 
     BlindBackrun public blindBackrun;
- 
+
     address uniswapV2RouterAddress = address(0x7a250d5630B4cF539739dF2C5dAcb4c659F2488D);
     address sushiswapRouterAddress = address(0xd9e1cE17f2641f24aE83637ab66a2cca9C378B9F);
     IUniswapV2Router public uniswapv2Router = IUniswapV2Router(uniswapV2RouterAddress);
@@ -49,7 +49,7 @@ contract BlindBackrunTest is Test {
     address sushiswapFactoryAddress = address(0xC0AEe478e3658e2610c5F7A4A2E1777cE9e4f2Ac);
     IUniswapFactory public uniswapFactory = IUniswapFactory(uniswapv2FactoryAddress);
     IUniswapFactory public sushiswapFactory = IUniswapFactory(sushiswapFactoryAddress);
-    
+
     address wethTokenAddress = address(0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2);
     address usdcTokenAddress = address(0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48);
     address usdtTokenAddress = address(0xdAC17F958D2ee523a2206206994597C13D831ec7);
@@ -196,16 +196,16 @@ contract BlindBackrunTest is Test {
     function test_mainnetArbLarge() public {
         address[] memory path = new address[](2);
         path[0] = wethTokenAddress;
-        path[1] = usdcTokenAddress; //usdc 
+        path[1] = usdcTokenAddress; //usdc
 
         // make a swap to imbalance the pools
         uniswapv2Router.swapExactETHForTokens{value: 1e20}(
-            0, 
-            path, 
-            address(this), 
+            0,
+            path,
+            address(this),
             block.timestamp + 15
         );
-       
+
         address firstPair = uniswapFactory.getPair(usdcTokenAddress, wethTokenAddress);
         address secondPair = sushiswapFactory.getPair(usdcTokenAddress, wethTokenAddress);
 
@@ -219,12 +219,12 @@ contract BlindBackrunTest is Test {
 
         // make a swap to imbalance the pools
         uniswapv2Router.swapExactETHForTokens{value: 1e20}(
-            0, 
-            path, 
-            address(this), 
+            0,
+            path,
+            address(this),
             block.timestamp + 15
         );
-       
+
         address firstPair = uniswapFactory.getPair(usdtTokenAddress, wethTokenAddress);
         address secondPair = sushiswapFactory.getPair(usdtTokenAddress, wethTokenAddress);
 
@@ -240,12 +240,12 @@ contract BlindBackrunTest is Test {
 
         // make a swap to imbalance the pools
         uniswapv2Router.swapExactETHForTokens{value: 1e20}(
-            0, 
-            path, 
-            address(this), 
+            0,
+            path,
+            address(this),
             block.timestamp + 15
         );
-       
+
         address firstPair = uniswapFactory.getPair(usdcTokenAddress, wethTokenAddress);
         address secondPair = sushiswapFactory.getPair(usdcTokenAddress, wethTokenAddress);
 
@@ -276,7 +276,7 @@ contract BlindBackrunTest is Test {
     }
 
     function getFlippedFakePairData(bool first) internal pure returns (IPairReserves.PairReserves memory){
-        uint256 reserve0; 
+        uint256 reserve0;
         uint256 reserve1;
         if (first){
             reserve1 = 17221979511711;
@@ -297,7 +297,7 @@ contract BlindBackrunTest is Test {
 
 
     function getFakePairData(bool first) internal pure returns (IPairReserves.PairReserves memory){
-        uint256 reserve0; 
+        uint256 reserve0;
         uint256 reserve1;
         if (first){
             reserve0 = 17221979511711000000000;

@@ -1,4 +1,4 @@
-pragma solidity ^0.8.21;
+pragma solidity ^0.8.0;
 
 import "openzeppelin/token/ERC20/IERC20.sol";
 

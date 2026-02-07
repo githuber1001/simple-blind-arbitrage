@@ -6,7 +6,7 @@ const config = require('./utils/config.json')
 class PoolManager {
     constructor(_provider, _network) {
         this.provider = _provider
-        
+
         if (_network == 'mainnet') {
             this.UniswapFactoryAddress = config.mainnetUniswapFactoryAddress
             this.SushiFactoryAddress = config.mainnetSushiFactoryAddress
@@ -15,18 +15,26 @@ class PoolManager {
             this.UniswapFactoryAddress = config.goerliUniswapFactoryAddress
             this.SushiFactoryAddress = config.goerliSushiFactoryAddress
             this.WETHAddress = config.goerliWETHAddress
+        }  else if (_network == 'matic') {
+            this.UniswapFactoryAddress = config.maticUniswapFactoryAddress
+            this.SushiFactoryAddress = config.maticSushiFactoryAddress
+            this.WETHAddress = config.maticWETHAddress
+        }  else if (_network == 'sepolia') {
+            this.UniswapFactoryAddress = config.sepoliaUniswapFactoryAddress
+            this.SushiFactoryAddress = config.sepoliaSushiFactoryAddress
+            this.WETHAddress = config.sepoliaWETHAddress
         }
 
         console.log("PoolManager initialized for network:", _network)
     }
-    
+
     async checkPool(_address) {
         // Create an ethers contract object for the pool
         const poolContract = new ethers.Contract(_address, poolABI, this.provider)
         console.log("Pool contract created, getting tokens")
 
         const token0 = await poolContract.token0()
-        const token1 = await poolContract.token1()  
+        const token1 = await poolContract.token1()
         console.log("Token0:", token0)
         console.log("Token1:", token1)
 
@@ -61,7 +69,7 @@ class PoolManager {
         } else {
             console.log("Alternate pair exists! Pair address:", pair)
             return pair
-        } 
+        }
     }
 }
 
